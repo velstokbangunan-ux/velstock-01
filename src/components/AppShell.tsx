@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { LogoMark } from "./Logo";
+import Avatar from "./Avatar";
 import { logout } from "@/app/(app)/actions";
 import type { Profile } from "@/lib/auth";
 
@@ -78,9 +79,7 @@ export default function AppShell({ profile, children }: { profile: Profile; chil
               <div className="text-sm font-semibold">{profile.nama}</div>
               <div className="text-xs capitalize text-muted">{profile.role}</div>
             </div>
-            <div className="grid size-9 place-items-center rounded-full bg-brand font-bold text-white">
-              {profile.nama.charAt(0).toUpperCase()}
-            </div>
+            <Avatar nama={profile.nama} foto={profile.foto_url} size={36} />
           </div>
         </header>
         <main className="mx-auto max-w-[1280px] p-4 lg:p-7">{children}</main>

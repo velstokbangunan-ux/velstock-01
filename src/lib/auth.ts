@@ -8,6 +8,7 @@ export type Profile = {
   username: string;
   role: "owner" | "gudang";
   aktif: boolean;
+  foto_url: string | null;
 };
 
 export const getProfile = cache(async (): Promise<Profile | null> => {
@@ -18,7 +19,7 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
   if (!user) return null;
   const { data } = await supabase
     .from("profiles")
-    .select("id,nama,username,role,aktif")
+    .select("id,nama,username,role,aktif,foto_url")
     .eq("id", user.id)
     .single();
   return (data as Profile | null) ?? null;

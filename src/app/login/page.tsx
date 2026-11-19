@@ -1,6 +1,6 @@
 import { LogoMark } from "@/components/Logo";
 import LoginForm from "./LoginForm";
-export const instant = false
+
 
 export default async function LoginPage({
   searchParams,
@@ -19,8 +19,8 @@ export default async function LoginPage({
             <LogoMark size={46} />
             <span>Vel<span className="text-[#7BA2F3]">Stock</span></span>
           </div>
-          <h1 className="mb-3.5 text-[32px] font-bold leading-tight">Stok toko bangunan, tercatat rapi dan akurat.</h1>
-          <p className="mb-7 text-[15px] text-[#B6C6E3]">Satu tempat untuk memantau barang, mencatat transaksi, dan membaca laporan.</p>
+          <h1 className="mb-3.5 text-[32px] font-bold leading-tight">Stok Terkendali, Bisnis Lebih Pasti.</h1>
+          <p className="mb-7 text-[15px] text-[#B6C6E3]">Solusi praktis untuk pengelolaan stok bahan bangunan yang lebih efisien.</p>
           <ul className="text-[#DCE6F7]">
             {["Pantau stok dan batas minimum", "Catat barang masuk dan keluar", "Laporan transaksi siap dipakai"].map((t) => (
               <li key={t} className="relative border-t border-white/10 py-3 pl-8 before:absolute before:left-0.5 before:top-[18px] before:size-3 before:rounded-[3px] before:bg-[#7BA2F3]">{t}</li>

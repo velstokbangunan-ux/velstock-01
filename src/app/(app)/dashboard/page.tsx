@@ -1,27 +1,61 @@
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { angka, rupiah } from "@/lib/format";
+import { Card, Empty, Table, td, th } from "@/components/ui";
 
-// Placeholder tahap 2: memastikan login, hak akses, dan koneksi database berfungsi.
-// Dashboard lengkap (kartu ringkasan + tabel stok minimum) dibuat di tahap 3.
+type Rendah = { id_barang: number; nama: string; stok: number; stok_minimum: number; satuan: string; rak: string };
+
+function Stat({ title, value }: { title: string; value: string | number }) {
+  return (
+    <div className="rounded-xl border border-line border-t-[3px] border-t-brand bg-surface p-5">
+      <div className="text-[13px] text-muted">{title}</div>
+      <div className="mt-1 text-3xl font-bold">{value}</div>
+    </div>
+  );
+}
+
 export default async function DashboardPage() {
   const profile = await requireProfile();
+  const owner = profile.role === "owner";
   const supabase = await createClient();
-  const { count, error } = await supabase.from("v_barang").select("*", { count: "exact", head: true });
+
+  const [jenis, hampir, rendah, pendapatan] = await Promise.all([
+    supabase.from("v_barang").select("*", { count: "exact", head: true }),
+    supabase.from("v_barang").select("*", { count: "exact", head: true }).eq("hampir_habis", true).eq("aktif", true),
+    supabase.from("v_barang").select("id_barang,nama,stok,stok_minimum,satuan,rak")
+      .eq("hampir_habis", true).eq("aktif", true).order("nama"),
+    owner ? supabase.rpc("total_pendapatan") : Promise.resolve({ data: null }),
+  ]);
+  const low = (rendah.data ?? []) as Rendah[];
 
   return (
-    <div className="space-y-5">
-      <p className="text-muted">Selamat datang, <b className="text-ink">{profile.nama}</b>.</p>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-xl border border-line border-t-[3px] border-t-brand bg-surface p-5">
-          <div className="text-sm text-muted">Jenis Barang</div>
-          <div className="mt-1 text-3xl font-bold">{error ? "-" : count ?? 0}</div>
-        </div>
+    <>
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Stat title="Jenis Barang" value={jenis.count ?? 0} />
+        <Stat title="Stok Hampir Habis" value={hampir.count ?? 0} />
+        {owner && <Stat title="Total Pendapatan" value={rupiah(pendapatan.data as number | null)} />}
       </div>
-      {error ? (
-        <p className="rounded-lg bg-bad-bg px-3 py-2 text-sm text-bad">Koneksi database gagal: {error.message}</p>
-      ) : (
-        <p className="rounded-lg bg-ok-bg px-3 py-2 text-sm text-ok">Koneksi ke Supabase berhasil.</p>
-      )}
-    </div>
+      <Card title="Stok di Bawah Minimum">
+        <Table>
+          <thead>
+            <tr>
+              <th className={th}>Barang</th><th className={`${th} text-right`}>Stok</th>
+              <th className={`${th} text-right`}>Minimum</th><th className={th}>Lokasi Rak</th>
+            </tr>
+          </thead>
+          <tbody>
+            {low.length === 0 && <Empty cols={4}>Semua stok aman.</Empty>}
+            {low.map((b) => (
+              <tr key={b.id_barang}>
+                <td className={`${td} font-medium`}>{b.nama}</td>
+                <td className={`${td} text-right font-bold text-bad`}>{angka(b.stok)} {b.satuan}</td>
+                <td className={`${td} text-right`}>{angka(b.stok_minimum)} {b.satuan}</td>
+                <td className={td}>{b.rak}</td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </Card>
+    </>
   );
 }
