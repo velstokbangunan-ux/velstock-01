@@ -6,6 +6,7 @@ import { Card, Empty, Table, btn, field, td, th } from "@/components/ui";
 import StatusToggle from "@/components/StatusToggle";
 import TambahBarang from "./TambahBarang";
 import HargaForm from "./HargaForm";
+import TabelBarang from "./TabelBarang";
 import { setAktifBarang } from "./actions";
 
 type Barang = {
@@ -27,6 +28,8 @@ export default async function BarangPage({
   const q = (sp.q ?? "").replace(/[,()%*]/g, " ").trim();
   const kartuId = Number(sp.kartu) || 0;
   const hargaId = owner ? Number(sp.harga) || 0 : 0;
+  const dipilih = kartuId || hargaId;
+  const ringkas = dipilih > 0;
   const supabase = await createClient();
 
   let query = supabase.from("v_barang").select("*").order("nama");
@@ -86,7 +89,8 @@ export default async function BarangPage({
       </div>
 
       <Card>
-        <Table>
+        <TabelBarang ringkas={ringkas} kunci={dipilih}>
+        <table className={`w-full min-w-[560px] border-collapse text-[13px] [&_tbody_tr:nth-child(even)]:bg-head/40 ${ringkas ? "[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-[1]" : ""}`}>
           <thead>
             <tr>
               <th className={th}>Kode</th><th className={th}>Nama Barang</th><th className={th}>Kategori</th>
@@ -100,7 +104,7 @@ export default async function BarangPage({
           <tbody>
             {list.length === 0 && <Empty cols={kolom}>Tidak ada barang.</Empty>}
             {list.map((b) => (
-              <tr key={b.id_barang}>
+              <tr key={b.id_barang} data-aktif={b.id_barang === dipilih ? "true" : undefined} className={b.id_barang === dipilih ? "!bg-soft" : ""}>
                 <td className={td}>{b.kode}</td>
                 <td className={`${td} font-medium`}>{b.nama}</td>
                 <td className={td}>{b.kategori}</td>
@@ -121,7 +125,8 @@ export default async function BarangPage({
               </tr>
             ))}
           </tbody>
-        </Table>
+        </table>
+        </TabelBarang>
       </Card>
 
       {kartuId > 0 && (
