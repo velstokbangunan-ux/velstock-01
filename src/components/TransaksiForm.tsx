@@ -15,10 +15,10 @@ type Payload = { tanggal: string; pihak: string; ref: string; lines: { id_barang
 type Line = { id: number; jumlah: string };
 
 export default function TransaksiForm({
-  tipe, barang, suppliers, initial, hariIni, owner, backHref, onSave,
+  tipe, barang, suppliers, initial, hariIni, lihatHarga, backHref, onSave,
 }: {
   tipe: "masuk" | "keluar"; barang: BarangOpt[]; suppliers: SupplierOpt[]; initial?: Initial;
-  hariIni: string; owner: boolean; backHref: string;
+  hariIni: string; lihatHarga: boolean; backHref: string;
   onSave: (p: Payload) => Promise<{ error?: string } | void>;
 }) {
   const router = useRouter();
@@ -86,7 +86,7 @@ export default function TransaksiForm({
     });
   }
 
-  const grid = owner
+  const grid = lihatHarga
     ? "sm:grid-cols-[2fr_.8fr_.8fr_1fr_1fr_36px]"
     : "sm:grid-cols-[2fr_.8fr_.8fr_36px]";
   const kode = initial?.kode ?? `${masuk ? "BM" : "BK"}-${tanggal.replaceAll("-", "")}-`;
@@ -147,7 +147,7 @@ export default function TransaksiForm({
                 <input type="number" min="0" value={l.jumlah} className={field}
                   onChange={(e) => setLines(lines.map((x, i) => (i === k ? { ...x, jumlah: e.target.value } : x)))} />
               </div>
-              {owner && (
+              {lihatHarga && (
                 <>
                   <div>
                     <label className={label}>{k === 0 ? (masuk ? "Harga Beli" : "Harga Jual") : "\u00a0"}</label>
@@ -168,7 +168,7 @@ export default function TransaksiForm({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <button type="button" className={btn} onClick={tambahBaris} disabled={sisa === 0}>+ Tambah Barang</button>
-        {owner && <div className="text-sm text-muted">Total: <b className="ml-2 text-2xl text-ink">{rupiah(total)}</b></div>}
+        {lihatHarga && <div className="text-sm text-muted">Total: <b className="ml-2 text-2xl text-ink">{rupiah(total)}</b></div>}
       </div>
 
       {sisa === 0 && lines.length > 0 && (
