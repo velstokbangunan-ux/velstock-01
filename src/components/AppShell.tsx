@@ -38,7 +38,6 @@ export default function AppShell({ profile, children }: { profile: Profile; chil
             <div className="text-[21px] font-bold leading-none text-white">
               Vel<span className="text-[#7BA2F3]">Stock</span>
             </div>
-            <div className="mt-1 text-[11px] text-[#8FA6CC]">Inventaris Stok Bahan Toko Bangunan</div>
           </div>
         </div>
         <nav className="flex-1 space-y-0.5 px-3">
