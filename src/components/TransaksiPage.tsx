@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { angka, rupiah, tglSaja } from "@/lib/format";
 import { hariIni } from "@/lib/tanggal";
 import { Card, Empty, Table, btn, btnPrimary, field, td, th } from "./ui";
+import TabelRingkas from "./TabelRingkas";
 import TransaksiForm, { type BarangOpt, type Initial, type SupplierOpt } from "./TransaksiForm";
 import { koreksiKeluar, koreksiMasuk, simpanKeluar, simpanMasuk } from "@/lib/transaksi-actions";
 
@@ -135,7 +136,8 @@ export default async function TransaksiPage({
       )}
 
       <Card>
-        <Table>
+        <TabelRingkas ringkas={!!barisDetail} kunci={detailId}>
+        <table className={`w-full min-w-[560px] border-collapse text-[13px] [&_tbody_tr:nth-child(even)]:bg-head/40 ${barisDetail ? "[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-[1]" : ""}`}>
           <thead>
             <tr>
               <th className={th}>Kode</th><th className={th}>Tanggal</th>
@@ -147,7 +149,7 @@ export default async function TransaksiPage({
           <tbody>
             {rows.length === 0 && <Empty cols={6}>Belum ada transaksi.</Empty>}
             {rows.map((r) => (
-              <tr key={r.id}>
+              <tr key={r.id} data-aktif={r.id === detailId ? "true" : undefined} className={r.id === detailId ? "!bg-soft" : ""}>
                 <td className={`${td} font-medium`}>{r.kode}</td>
                 <td className={td}>{tglSaja(r.tanggal)}</td>
                 <td className={td}>{r.pihak}</td>
@@ -164,7 +166,8 @@ export default async function TransaksiPage({
               </tr>
             ))}
           </tbody>
-        </Table>
+        </table>
+        </TabelRingkas>
       </Card>
 
       {barisDetail && (
