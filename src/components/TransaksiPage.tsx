@@ -66,7 +66,7 @@ export default async function TransaksiPage({
   let initial: Initial | undefined;
   if (tampilForm) {
     const hargaCol = masuk ? "harga_beli" : "harga_jual";
-    const { data: b } = await supabase.from("v_barang").select(`id_barang,nama,satuan,stok,aktif,${hargaCol}`).order("nama");
+    const { data: b } = await supabase.from("v_barang_transaksi").select(`id_barang,nama,satuan,stok,aktif,${hargaCol}`).order("nama");
     barangOpt = ((b ?? []) as unknown as Record<string, unknown>[]).map((x) => ({
       id: Number(x.id_barang), nama: String(x.nama), satuan: String(x.satuan), stok: Number(x.stok),
       aktif: Boolean(x.aktif), harga: x[hargaCol] == null ? null : Number(x[hargaCol]),
@@ -131,7 +131,7 @@ export default async function TransaksiPage({
         <TransaksiForm
           key={barisKoreksi ? `k${barisKoreksi.id}` : "baru"}
           tipe={tipe} barang={barangOpt} suppliers={supplierOpt} initial={initial}
-          hariIni={hariIni()} owner={owner} backHref={base} onSave={onSave}
+          hariIni={hariIni()} lihatHarga backHref={base} onSave={onSave}
         />
       )}
 
@@ -182,7 +182,7 @@ export default async function TransaksiPage({
             <thead>
               <tr>
                 <th className={th}>Barang</th><th className={`${th} text-right`}>Jumlah</th>
-                {owner && <><th className={`${th} text-right`}>Harga</th><th className={`${th} text-right`}>Subtotal</th></>}
+                <th className={`${th} text-right`}>{masuk ? "Harga Beli" : "Harga Jual"}</th><th className={`${th} text-right`}>Subtotal</th>
               </tr>
             </thead>
             <tbody>
@@ -190,15 +190,15 @@ export default async function TransaksiPage({
                 <tr key={i}>
                   <td className={td}>{d.nama_barang}</td>
                   <td className={`${td} text-right`}>{angka(d.jumlah)} {d.satuan}</td>
-                  {owner && <>
+                  <>
                     <td className={`${td} text-right`}>{rupiah(hargaDetail(d))}</td>
                     <td className={`${td} text-right`}>{rupiah(Number(d.jumlah) * Number(hargaDetail(d) ?? 0))}</td>
-                  </>}
+                  </>
                 </tr>
               ))}
             </tbody>
           </Table>
-          {owner && <div className="mt-3 text-right text-sm text-muted">Total: <b className="ml-2 text-xl text-ink">{rupiah(totalDetail)}</b></div>}
+          <div className="mt-3 text-right text-sm text-muted">Total: <b className="ml-2 text-xl text-ink">{rupiah(totalDetail)}</b></div>
         </Card>
       )}
     </>
